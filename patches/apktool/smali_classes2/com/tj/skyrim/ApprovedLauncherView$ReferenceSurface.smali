@@ -580,29 +580,52 @@
     .locals 2
     const/4 v0, 0x0
     iput-boolean v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->showNavigation:Z
-    const-string v1, "SETUP"
-    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-    move-result v0
-    if-nez v0, :is_settings_page
+
     const-string v1, "GRAPHICS"
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v0
-    if-nez v0, :is_settings_graphics
+    if-eqz v0, :page_gamepad
+    const/4 v0, 0x0
+    goto :settings_page_state
+
+    :page_gamepad
+    const-string v1, "GAMEPAD"
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-nez v0, :settings_controls_state
+    const-string v1, "TOUCH"
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :page_performance
+    :settings_controls_state
+    const/4 v0, 0x1
+    goto :settings_page_state
+
+    :page_performance
+    const-string v1, "PERFORMANCE"
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :page_drivers
+    const/4 v0, 0x2
+    goto :settings_page_state
+
+    :page_drivers
     const-string v1, "DRIVERS"
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v0
+    if-eqz v0, :page_system
+    const/4 v0, 0x3
+    goto :settings_page_state
+
+    :page_system
+    const-string v1, "SETUP"
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
     if-eqz v0, :page_done
-    const/4 v0, 0x2
-    iput v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
-    goto :settings_page_state
-    :is_settings_graphics
-    const/4 v0, 0x1
-    iput v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
-    goto :settings_page_state
-    :is_settings_page
-    const/4 v0, 0x0
-    iput v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
+    const/4 v0, 0x4
+
     :settings_page_state
+    iput v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     const/4 v0, 0x2
     iput v0, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->selectedItem:I
     const/4 v0, 0x1
@@ -860,9 +883,88 @@
     .end packed-switch
 .end method
 
+.method private dispatchSettingsFocus(I)Z
+    .locals 5
+    const/16 v0, 0x13
+    if-eq p1, v0, :focus_up
+    const/16 v0, 0x14
+    if-eq p1, v0, :focus_down
+    const/16 v0, 0x15
+    if-eq p1, v0, :focus_left
+    const/16 v0, 0x16
+    if-eq p1, v0, :focus_right
+    const/16 v0, 0x17
+    if-eq p1, v0, :focus_accept
+    const/16 v0, 0x42
+    if-eq p1, v0, :focus_accept
+    const/16 v0, 0x60
+    if-eq p1, v0, :focus_accept
+    const/4 v0, 0x0
+    return v0
+
+    :focus_up
+    const/16 v2, 0x21
+    goto :focus_move
+    :focus_down
+    const/16 v2, 0x82
+    goto :focus_move
+    :focus_left
+    const/16 v2, 0x11
+    goto :focus_move
+    :focus_right
+    const/16 v2, 0x42
+    :focus_move
+    invoke-virtual {p0}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->getContext()Landroid/content/Context;
+    move-result-object v0
+    instance-of v1, v0, Landroid/app/Activity;
+    if-eqz v1, :focus_not_handled
+    check-cast v0, Landroid/app/Activity;
+    invoke-virtual {v0}, Landroid/app/Activity;->getCurrentFocus()Landroid/view/View;
+    move-result-object v1
+    if-eqz v1, :focus_start_surface
+    if-ne v1, p0, :focus_start_ready
+    :focus_start_surface
+    move-object v1, p0
+    :focus_start_ready
+    invoke-virtual {v1, v2}, Landroid/view/View;->focusSearch(I)Landroid/view/View;
+    move-result-object v3
+    if-eqz v3, :focus_handled
+    if-eq v3, p0, :focus_handled
+    invoke-virtual {v3}, Landroid/view/View;->requestFocus()Z
+    goto :focus_handled
+
+    :focus_accept
+    invoke-virtual {p0}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->getContext()Landroid/content/Context;
+    move-result-object v0
+    instance-of v1, v0, Landroid/app/Activity;
+    if-eqz v1, :focus_not_handled
+    check-cast v0, Landroid/app/Activity;
+    invoke-virtual {v0}, Landroid/app/Activity;->getCurrentFocus()Landroid/view/View;
+    move-result-object v1
+    if-eqz v1, :focus_not_handled
+    if-ne v1, p0, :focus_perform_click
+    goto :focus_not_handled
+    :focus_perform_click
+    invoke-virtual {v1}, Landroid/view/View;->performClick()Z
+    :focus_handled
+    const/4 v0, 0x1
+    return v0
+    :focus_not_handled
+    const/4 v0, 0x0
+    return v0
+.end method
+
 .method public onKeyDown(ILandroid/view/KeyEvent;)Z
     .locals 6
     move-object v5, p0
+    iget-boolean v0, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->showNavigation:Z
+    if-eqz v0, :dispatch_page_focus
+    goto :key_down
+    :dispatch_page_focus
+    invoke-direct {v5, p1}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->dispatchSettingsFocus(I)Z
+    move-result v0
+    if-eqz v0, :key_down
+    return v0
     const/16 v0, 0x13
     if-ne p1, v0, :key_down
     iget-boolean v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->submenu:Z
@@ -870,6 +972,17 @@
     iget v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     add-int/lit8 v1, v1, -0x1
     if-gez v1, :store_sub
+    iget v2, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->selectedItem:I
+    const/4 v3, 0x1
+    if-ne v2, v3, :check_sub_settings
+    const/4 v1, 0x1
+    goto :store_sub
+    :check_sub_settings
+    const/4 v3, 0x2
+    if-ne v2, v3, :store_old_sub
+    const/4 v1, 0x4
+    goto :store_sub
+    :store_old_sub
     const/4 v1, 0x2
     :store_sub
     iput v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
@@ -891,8 +1004,13 @@
     add-int/lit8 v1, v1, 0x1
     iget v2, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->selectedItem:I
     const/4 v3, 0x1
-    if-ne v2, v3, :three_items
+    if-ne v2, v3, :check_settings_item_count
     const/4 v3, 0x2
+    goto :sub_count
+    :check_settings_item_count
+    const/4 v3, 0x2
+    if-ne v2, v3, :three_items
+    const/4 v3, 0x5
     goto :sub_count
     :three_items
     const/4 v3, 0x3
@@ -920,7 +1038,7 @@
     if-ne v1, v2, :key_other
     iget v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     add-int/lit8 v1, v1, 0x1
-    rem-int/lit8 v1, v1, 0x3
+    rem-int/lit8 v1, v1, 0x5
     iput v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     invoke-direct {v5}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->activateSubmenu()V
     goto :invalidate_key
@@ -933,7 +1051,7 @@
     iget v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     add-int/lit8 v1, v1, -0x1
     if-gez v1, :store_settings_tab
-    const/4 v1, 0x2
+    const/4 v1, 0x4
     :store_settings_tab
     iput v1, v5, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->subItem:I
     invoke-direct {v5}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->activateSubmenu()V
@@ -1029,14 +1147,20 @@
     :activate_settings
     packed-switch v2, :activate_settings_tabs
     return-void
-    :settings_setup
-    invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->setup()V
-    return-void
     :settings_graphics
     invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->graphics()V
     return-void
+    :settings_gamepad
+    invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->controls()V
+    return-void
+    :settings_performance
+    invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->performance()V
+    return-void
     :settings_drivers
     invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->drivers()V
+    return-void
+    :settings_system
+    invoke-interface {v0}, Lcom/tj/skyrim/NordicLauncherView$Actions;->setup()V
     return-void
     :activate_categories
     .packed-switch 0x0
@@ -1046,9 +1170,11 @@
     .end packed-switch
     :activate_settings_tabs
     .packed-switch 0x0
-        :settings_setup
         :settings_graphics
+        :settings_gamepad
+        :settings_performance
         :settings_drivers
+        :settings_system
     .end packed-switch
 .end method
 
