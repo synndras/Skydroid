@@ -340,7 +340,7 @@
 
     const-string v12, "GAME SETTINGS"
 
-    const-string v13, "MODS"
+    const-string v14, "MODS"
 
     if-eqz v10, :cond_0
 
@@ -350,7 +350,7 @@
 
     .line 141
     :cond_0
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v14, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v10
 
@@ -570,12 +570,14 @@
     new-instance v11, Lcom/tj/skyrim/ApprovedLauncherView$11;
     invoke-direct {v11, v3}, Lcom/tj/skyrim/ApprovedLauncherView$11;-><init>(Lcom/tj/skyrim/NordicLauncherView$Actions;)V
     const-string v12, "CONTROLS"
-    const-string v13, "GAMEPAD"
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v22, "GAMEPAD"
+    move-object/from16 v15, v22
+    invoke-virtual {v15, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v14
     if-nez v14, :settings_controls_active
-    const-string v13, "TOUCH"
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v22, "TOUCH"
+    move-object/from16 v15, v22
+    invoke-virtual {v15, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v14
     :settings_controls_active
     invoke-static {v0, v10, v12, v11, v14}, Lcom/tj/skyrim/ApprovedLauncherView;->tab(Landroid/app/Activity;Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/Runnable;Z)V
@@ -597,8 +599,9 @@
     new-instance v11, Lcom/tj/skyrim/ApprovedLauncherView$14;
     invoke-direct {v11, v3}, Lcom/tj/skyrim/ApprovedLauncherView$14;-><init>(Lcom/tj/skyrim/NordicLauncherView$Actions;)V
     const-string v12, "SYSTEM"
-    const-string v13, "SETUP"
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v22, "SETUP"
+    move-object/from16 v15, v22
+    invoke-virtual {v15, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v14
     invoke-static {v0, v10, v12, v11, v14}, Lcom/tj/skyrim/ApprovedLauncherView;->tab(Landroid/app/Activity;Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/Runnable;Z)V
 
@@ -864,7 +867,9 @@
 
     .line 200
     :cond_7
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v22, "MODS"
+    move-object/from16 v15, v22
+    invoke-virtual {v15, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v7
 
@@ -1069,7 +1074,9 @@
 
     if-eqz v7, :cond_9
 
-    invoke-virtual {v13, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v22, "MODS"
+    move-object/from16 v15, v22
+    invoke-virtual {v15, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 

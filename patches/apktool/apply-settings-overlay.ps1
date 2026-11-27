@@ -17,8 +17,8 @@ if (-not (Test-Path -LiteralPath $metadataPath)) {
     throw 'Target is missing apktool.yml.'
 }
 $metadata = Get-Content -LiteralPath $metadataPath -Raw
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}101')
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre2')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}102')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre3')
 Set-Content -LiteralPath $metadataPath -Value $metadata -NoNewline -Encoding utf8
 Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.smali' | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetSmali $_.Name) -Force
