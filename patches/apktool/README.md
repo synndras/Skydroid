@@ -1,25 +1,23 @@
 # SKYDROID custom APK source overlay
 
-This overlay contains the modified Smali source for the current TESV LE 0.23.1-pre3 custom APK. The public source tree on `skydroid` is an older 0.21 base and does not include the custom launcher classes, so the overlay keeps the APK changes reproducible against an Apktool decode of the current custom APK.
+This overlay contains the modified Smali source for the TESV LE 0.23.1-pre4 custom APK. The public source tree on `skydroid` is an older 0.21 base and does not include the custom launcher classes, so the overlay keeps APK changes reproducible against an Apktool decode of the current custom APK.
 
 ## Apply
 
 1. Decode the current TESV LE APK with Apktool.
 2. Run `apply-settings-overlay.ps1 -DecodedApkRoot <decoded-directory>`.
-3. The script sets metadata to version code `102` and name `0.23.1-pre3`.
-4. Build, zipalign, and sign with the same TESV LE private key as the previous release.
+3. The script sets version code `103`, version name `0.23.1-pre4`, app label `Skydroid`, and the Internet permission required by the release checker.
+4. Build, zipalign, and sign with the same TESV LE private key as previous releases.
 
 The overlay replaces only custom launcher classes in `smali_classes2`; it does not include game files, native libraries, artwork, signing keys, or user data.
 
 ## Implemented behavior
 
-- Adds Skyrim journal-style Settings tabs for Graphics, Controls, Performance, Drivers, and System while reusing the launcher's existing backed settings views.
-- Splits Controls into Gamepad and Touch groups. The supported Nintendo layout toggle (A/B and X/Y swap) remains functional and stored by the existing system.
-- Leaves arbitrary physical-button remapping explicitly unavailable because the native input layer does not expose configurable per-button assignments.
-- Reuses the existing graphics INI/preferences, performance controls, driver detection/selection, SAF game-folder picker and persistent URI grant.
-- Adds gamepad focus navigation for Settings controls, A activation, RB/RT tab cycling, and a circular five-tab order.
-- Retains the previous fix that makes empty menu areas inert and routes PLAY, MODS, and SETTINGS to their existing functions.
+- Keeps the established Settings page and its five main tabs, with a centered content column and centered Return Home action inside a near full-screen panel.
+- Removes the duplicate Touch Controls and Performance buttons from System; these settings remain under Controls and Performance.
+- Retains the grayscale white/silver-gray theme and Skyrim background.
+- Changes the installed app label to `Skydroid`.
+- Checks GitHub's newest release tag in the background when the home screen opens. When it differs from the installed version, a notice appears above the engine/folder status card; tapping it opens the repository Releases page.
+- Preserves the SAF game-folder picker and the existing graphics, controls, performance, and driver settings.
 
-## Startup crash fix and verification
-
-Pre-release 2 crashed before drawing the launcher because ART rejected `ApprovedLauncherView.createPage()` with a `VerifyError` (register `v13` had conflicting types across menu branches). The affected menu comparisons now use stable temporary registers. Pre-release 3 was rebuilt, signature-verified, installed over pre-release 2, launched on the connected Android phone, and visually confirmed rendering the settings interface without a fatal exception.
+The APK builds and verifies with the same signing certificate as pre3. The connected phone became unavailable during this build, so pre4 has not yet been installed on a device.

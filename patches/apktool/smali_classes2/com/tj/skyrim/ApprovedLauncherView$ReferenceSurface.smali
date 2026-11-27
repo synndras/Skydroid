@@ -37,6 +37,8 @@
 
 .field private showNavigation:Z
 
+.field private updateAvailable:Z
+
 
 # direct methods
 .method constructor <init>(Landroid/content/Context;Lcom/tj/skyrim/NordicLauncherView$Actions;)V
@@ -245,10 +247,40 @@
 .end method
 
 .method private drawStatus(Landroid/graphics/Canvas;)V
-    .locals 7
+    .locals 14
     new-instance v0, Landroid/graphics/Paint;
     const/4 v1, 0x3
     invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
+    iget-boolean v6, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->updateAvailable:Z
+    if-eqz v6, :draw_status_main
+    new-instance v7, Landroid/graphics/RectF;
+    const/high16 v8, 0x42000000
+    const/high16 v9, 0x442c0000
+    const v10, 0x44098000
+    const v11, 0x443a0000
+    invoke-direct {v7, v8, v9, v10, v11}, Landroid/graphics/RectF;-><init>(FFFF)V
+    const v8, -0x33dbd7d3
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setColor(I)V
+    sget-object v8, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+    const/high16 v12, 0x41400000
+    invoke-virtual {p1, v7, v12, v12, v0}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
+    const/4 v8, -0x1
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setColor(I)V
+    sget-object v8, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+    const/high16 v8, 0x40000000
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setStrokeWidth(F)V
+    invoke-virtual {p1, v7, v12, v12, v0}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
+    sget-object v8, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+    const/high16 v8, 0x41600000
+    invoke-virtual {v0, v8}, Landroid/graphics/Paint;->setTextSize(F)V
+    const-string v8, "UPDATE AVAILABLE  \u2022  VIEW RELEASES  \u2197"
+    const/high16 v9, 0x42280000
+    const/high16 v10, 0x44350000
+    invoke-virtual {p1, v8, v9, v10, v0}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
+    :draw_status_main
     new-instance v1, Landroid/graphics/RectF;
     const/high16 v2, 0x42000000
     const/high16 v3, 0x443c0000
@@ -1178,6 +1210,13 @@
     .end packed-switch
 .end method
 
+.method public setUpdateAvailable(Z)V
+    .locals 0
+    iput-boolean p1, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->updateAvailable:Z
+    invoke-virtual {p0}, Landroid/view/View;->postInvalidate()V
+    return-void
+.end method
+
 .method protected onAttachedToWindow()V
     .locals 1
 
@@ -1206,6 +1245,43 @@
     div-float/2addr v0, v2
     const/high16 v2, 0x44c00000
     mul-float/2addr v0, v2
+    const v2, 0x44098000
+    cmpl-float v2, v0, v2
+    if-lez v2, :touch_update_x_valid
+    goto :touch_nav_region
+    :touch_update_x_valid
+    const/high16 v2, 0x42000000
+    cmpg-float v2, v0, v2
+    if-ltz v2, :touch_nav_region
+    invoke-virtual {p1}, Landroid/view/MotionEvent;->getY()F
+    move-result v0
+    invoke-virtual {p0}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->getHeight()I
+    move-result v2
+    int-to-float v2, v2
+    div-float/2addr v0, v2
+    const/high16 v2, 0x44580000
+    mul-float/2addr v0, v2
+    const/high16 v2, 0x442c0000
+    cmpg-float v2, v0, v2
+    if-ltz v2, :touch_nav_region
+    const v2, 0x443a0000
+    cmpl-float v2, v0, v2
+    if-lez v2, :touch_update_check
+    goto :touch_nav_region
+    :touch_update_check
+    iget-boolean v2, p0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;->updateAvailable:Z
+    if-eqz v2, :touch_nav_region
+    new-instance v3, Landroid/content/Intent;
+    const-string v4, "android.intent.action.VIEW"
+    const-string v2, "https://github.com/synndras/Skydroid/releases"
+    invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v2
+    invoke-direct {v3, v4, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v2
+    invoke-virtual {v2, v3}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    goto :touch_done
+    :touch_nav_region
     const/high16 v2, 0x449a0000
     cmpg-float v2, v0, v2
     if-ltz v2, :touch_done

@@ -116,13 +116,14 @@
 .end method
 
 .method static createHome(Landroid/app/Activity;Lcom/tj/skyrim/NordicLauncherView$Actions;)Landroid/view/View;
-    .locals 1
+    .locals 2
 
     .line 107
     new-instance v0, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;
-
     invoke-direct {v0, p0, p1}, Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;-><init>(Landroid/content/Context;Lcom/tj/skyrim/NordicLauncherView$Actions;)V
-
+    new-instance v1, Lcom/tj/skyrim/UpdateChecker;
+    invoke-direct {v1, v0}, Lcom/tj/skyrim/UpdateChecker;-><init>(Lcom/tj/skyrim/ApprovedLauncherView$ReferenceSurface;)V
+    invoke-virtual {v1}, Ljava/lang/Thread;->start()V
     return-object v0
 .end method
 
@@ -180,8 +181,9 @@
     iget v6, v6, Landroid/util/DisplayMetrics;->heightPixels:I
 
     int-to-float v5, v5
+    move/from16 v23, v5
 
-    const/high16 v8, 0x3e6c0000
+    const/4 v8, 0x0
 
     mul-float/2addr v8, v5
 
@@ -761,108 +763,6 @@
     move-result v9
 
     if-eqz v9, :cond_7
-
-    .line 183
-    new-instance v9, Landroid/widget/LinearLayout;
-
-    invoke-direct {v9, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
-
-    const/4 v10, 0x0
-
-    .line 184
-    invoke-virtual {v9, v10}, Landroid/widget/LinearLayout;->setOrientation(I)V
-
-    .line 185
-    new-instance v12, Lcom/tj/skyrim/ApprovedLauncherView$5;
-
-    invoke-direct {v12, v3}, Lcom/tj/skyrim/ApprovedLauncherView$5;-><init>(Lcom/tj/skyrim/NordicLauncherView$Actions;)V
-
-    const-string v14, "\u25ce  TOUCH CONTROLS"
-
-    invoke-static {v0, v14, v12}, Lcom/tj/skyrim/ApprovedLauncherView;->click(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Runnable;)Landroid/view/View;
-
-    move-result-object v12
-
-    .line 188
-    new-instance v14, Lcom/tj/skyrim/ApprovedLauncherView$6;
-
-    invoke-direct {v14, v3}, Lcom/tj/skyrim/ApprovedLauncherView$6;-><init>(Lcom/tj/skyrim/NordicLauncherView$Actions;)V
-
-    const-string v15, "\u25c8  PERFORMANCE"
-
-    invoke-static {v0, v15, v14}, Lcom/tj/skyrim/ApprovedLauncherView;->click(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Runnable;)Landroid/view/View;
-
-    move-result-object v14
-
-    .line 191
-    new-instance v15, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/high16 v8, 0x3f800000    # 1.0f
-
-    invoke-direct {v15, v10, v7, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
-
-    const/high16 v11, 0x41000000    # 8.0f
-
-    .line 192
-    invoke-static {v0, v11}, Lcom/tj/skyrim/ApprovedLauncherView;->dp(Landroid/content/Context;F)I
-
-    move-result v7
-
-    iput v7, v15, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
-
-    .line 193
-    invoke-virtual {v9, v12, v15}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 194
-    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/4 v11, -0x1
-
-    invoke-direct {v7, v10, v11, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
-
-    invoke-virtual {v9, v14, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 195
-    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/high16 v8, 0x42400000    # 48.0f
-
-    .line 196
-    invoke-static {v0, v8}, Lcom/tj/skyrim/ApprovedLauncherView;->dp(Landroid/content/Context;F)I
-
-    move-result v8
-
-    mul-float v10, v6, v16
-
-    float-to-int v10, v10
-
-    invoke-static {v8, v10}, Ljava/lang/Math;->min(II)I
-
-    move-result v8
-
-    invoke-direct {v7, v11, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    const/high16 v15, 0x40e00000    # 7.0f
-
-    .line 197
-    invoke-static {v0, v15}, Lcom/tj/skyrim/ApprovedLauncherView;->dp(Landroid/content/Context;F)I
-
-    move-result v8
-
-    iput v8, v7, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
-
-    const/high16 v8, 0x40a00000    # 5.0f
-
-    .line 198
-    invoke-static {v0, v8}, Lcom/tj/skyrim/ApprovedLauncherView;->dp(Landroid/content/Context;F)I
-
-    move-result v10
-
-    iput v10, v7, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
-
-    .line 199
-    invoke-virtual {v5, v9, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
     goto :goto_2
 
     .line 200
@@ -1052,21 +952,18 @@
 
     .line 231
     new-instance v8, Landroid/widget/LinearLayout;
-
     invoke-direct {v8, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
-
     const/4 v9, 0x1
-
-    .line 232
     invoke-virtual {v8, v9}, Landroid/widget/LinearLayout;->setOrientation(I)V
-
+    invoke-virtual {v8, v9}, Landroid/widget/LinearLayout;->setGravity(I)V
+    const v22, 0x3f3d70a4    # 0.74f
+    mul-float v23, v23, v22
+    move/from16 v15, v23
+    float-to-int v12, v15
     .line 233
     new-instance v9, Landroid/widget/FrameLayout$LayoutParams;
-
     const/4 v10, -0x2
-
-    invoke-direct {v9, v14, v10}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
-
+    invoke-direct {v9, v12, v10}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
     invoke-virtual {v7, v8, v9}, Landroid/widget/ScrollView;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     .line 236

@@ -17,8 +17,22 @@ if (-not (Test-Path -LiteralPath $metadataPath)) {
     throw 'Target is missing apktool.yml.'
 }
 $metadata = Get-Content -LiteralPath $metadataPath -Raw
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}102')
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre3')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}103')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre4')
+$manifestPath = Join-Path $targetRoot 'AndroidManifest.xml'
+$manifest = Get-Content -LiteralPath $manifestPath -Raw
+if ($manifest -notmatch 'android\.permission\.INTERNET') {
+    $manifest = [regex]::Replace($manifest, '(?=<application\b)', ('    <uses-permission android:name="android.permission.INTERNET"/>' + [Environment]::NewLine + '    '), 1)
+    Set-Content -LiteralPath $manifestPath -Value $manifest -NoNewline -Encoding utf8
+}
+Get-ChildItem -LiteralPath (Join-Path $targetRoot 'res') -Directory -Filter 'values*' | ForEach-Object {
+    $stringsPath = Join-Path $_.FullName 'strings.xml'
+    if (Test-Path -LiteralPath $stringsPath) {
+        $strings = Get-Content -LiteralPath $stringsPath -Raw
+        $updated = [regex]::Replace($strings, '(?s)(<string\s+name="app_name"[^>]*>).*?(</string>)', '${1}Skydroid${2}')
+        if ($updated -ne $strings) { Set-Content -LiteralPath $stringsPath -Value $updated -NoNewline -Encoding utf8 }
+    }
+}
 Set-Content -LiteralPath $metadataPath -Value $metadata -NoNewline -Encoding utf8
 Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.smali' | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetSmali $_.Name) -Force
