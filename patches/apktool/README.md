@@ -1,6 +1,6 @@
 # Skydroid custom APK source overlay
 
-This source overlay builds Skydroid 0.23.1-pre11 from the custom TESV LE APK. Apktool rebuilds the launcher and touch overlay while retaining the existing game libraries and assets.
+This source overlay builds Skydroid 0.23.1-pre12 from the custom TESV LE APK. Apktool rebuilds the launcher and touch overlay while retaining the existing game libraries and assets.
 
 ## Build inputs
 

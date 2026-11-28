@@ -17,8 +17,8 @@ if (-not (Test-Path -LiteralPath $metadataPath)) {
     throw 'Target is missing apktool.yml.'
 }
 $metadata = Get-Content -LiteralPath $metadataPath -Raw
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}110')
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre11')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}112')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre12')
 $manifestPath = Join-Path $targetRoot 'AndroidManifest.xml'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw
 if ($manifest -notmatch 'android\.permission\.INTERNET') {

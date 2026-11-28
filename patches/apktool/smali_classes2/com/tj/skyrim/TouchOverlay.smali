@@ -86,6 +86,8 @@
 
 .field private final hudBitmaps:Ljava/util/HashMap;
 
+.field private final iconPrefs:Landroid/content/SharedPreferences;
+
 .field private im:Landroid/hardware/input/InputManager;
 
 .field private knobX:F
@@ -352,6 +354,14 @@
     invoke-direct {v7}, Ljava/util/HashMap;-><init>()V
 
     iput-object v7, p0, Lcom/tj/skyrim/TouchOverlay;->hudBitmaps:Ljava/util/HashMap;
+
+    invoke-virtual {p0}, Lcom/tj/skyrim/TouchOverlay;->getContext()Landroid/content/Context;
+    move-result-object v7
+    const-string v8, "touch"
+    const/4 v9, 0x0
+    invoke-virtual {v7, v8, v9}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v7
+    iput-object v7, p0, Lcom/tj/skyrim/TouchOverlay;->iconPrefs:Landroid/content/SharedPreferences;
 
     .line 172
     iput-object p2, p0, Lcom/tj/skyrim/TouchOverlay;->cfg:Lcom/tj/skyrim/TouchConfig;
@@ -1887,6 +1897,16 @@
 
     move-result v12
 
+    if-nez v12, :custom_or_asset_icon
+
+    const-string v12, "content://"
+
+    invoke-virtual {v11, v12}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v12
+
+    :custom_or_asset_icon
+
     const v18, 0x40266666    # 2.6f
 
     const v19, 0x3f3851ec    # 0.72f
@@ -2710,7 +2730,16 @@
     const-string v1, "@"
     invoke-virtual {p1, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
     move-result v1
-    if-eqz v1, :hud_missing
+    if-nez v1, :hud_asset_load
+
+    invoke-direct {p0, p1}, Lcom/tj/skyrim/TouchOverlay;->loadCustomBitmap(Ljava/lang/String;)Landroid/graphics/Bitmap;
+    move-result-object v3
+    if-eqz v3, :hud_missing
+    iget-object v0, p0, Lcom/tj/skyrim/TouchOverlay;->hudBitmaps:Ljava/util/HashMap;
+    invoke-virtual {v0, p1, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    return-object v3
+
+    :hud_asset_load
     const/4 v1, 0x1
     invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
     move-result-object v1
@@ -2757,10 +2786,58 @@
     return-object v0
 .end method
 
+.method private loadCustomBitmap(Ljava/lang/String;)Landroid/graphics/Bitmap;
+    .locals 5
+    const/4 v0, 0x0
+    :try_start_custom_icon
+    invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v1
+    invoke-virtual {p0}, Lcom/tj/skyrim/TouchOverlay;->getContext()Landroid/content/Context;
+    move-result-object v2
+    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v2
+    invoke-virtual {v2, v1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+    move-result-object v3
+    if-eqz v3, :custom_icon_missing
+    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+    move-result-object v4
+    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+    return-object v4
+    :try_end_custom_icon
+    .catch Ljava/lang/Exception; {:try_start_custom_icon .. :try_end_custom_icon} :custom_icon_failed
+    :custom_icon_failed
+    move-exception v1
+    :custom_icon_missing
+    return-object v0
+.end method
+
+.method public refreshCustomIcons()V
+    .locals 1
+    iget-object v0, p0, Lcom/tj/skyrim/TouchOverlay;->hudBitmaps:Ljava/util/HashMap;
+    invoke-virtual {v0}, Ljava/util/HashMap;->clear()V
+    invoke-virtual {p0}, Lcom/tj/skyrim/TouchOverlay;->invalidate()V
+    return-void
+.end method
+
 .method private iconToken(Lcom/tj/skyrim/Ctl;)Ljava/lang/String;
-    .locals 2
+    .locals 3
     iget-object v0, p1, Lcom/tj/skyrim/Ctl;->id:Ljava/lang/String;
     if-eqz v0, :token_label
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "custom_icon_"
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    iget-object v2, p0, Lcom/tj/skyrim/TouchOverlay;->iconPrefs:Landroid/content/SharedPreferences;
+    const/4 v0, 0x0
+    invoke-interface {v2, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :token_default
+    return-object v1
+    :token_default
+    iget-object v0, p1, Lcom/tj/skyrim/Ctl;->id:Ljava/lang/String;
     const-string v1, "lt"
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v1
