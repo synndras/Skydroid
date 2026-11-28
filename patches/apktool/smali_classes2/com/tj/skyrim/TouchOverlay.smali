@@ -5095,13 +5095,6 @@
     move v0, v1
 
     :goto_0
-    if-nez p3, :cond_hit_aligned
-    iget v6, p0, Lcom/tj/skyrim/TouchOverlay;->dp:F
-    const/high16 v7, 0x40800000    # 4.0f alignment correction
-    mul-float/2addr v6, v7
-    add-float/2addr p1, v6
-    add-float/2addr p2, v6
-    :cond_hit_aligned
     const/4 v3, 0x0
 
     const v4, 0x7f7fffff    # Float.MAX_VALUE
