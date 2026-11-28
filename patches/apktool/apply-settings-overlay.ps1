@@ -17,8 +17,8 @@ if (-not (Test-Path -LiteralPath $metadataPath)) {
     throw 'Target is missing apktool.yml.'
 }
 $metadata = Get-Content -LiteralPath $metadataPath -Raw
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}103')
-$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre4')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionCode:\s*)\d+', '${1}109')
+$metadata = [regex]::Replace($metadata, '(?m)^(\s*versionName:\s*).+$', '${1}0.23.1-pre10')
 $manifestPath = Join-Path $targetRoot 'AndroidManifest.xml'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw
 if ($manifest -notmatch 'android\.permission\.INTERNET') {
@@ -36,4 +36,12 @@ Get-ChildItem -LiteralPath (Join-Path $targetRoot 'res') -Directory -Filter 'val
 Set-Content -LiteralPath $metadataPath -Value $metadata -NoNewline -Encoding utf8
 Get-ChildItem -LiteralPath $sourceRoot -File -Filter '*.smali' | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetSmali $_.Name) -Force
+}
+$sourceHud = Join-Path $PSScriptRoot 'assets\hud'
+if (Test-Path -LiteralPath $sourceHud) {
+    $targetHud = Join-Path $targetRoot 'assets\hud'
+    New-Item -ItemType Directory -Path $targetHud -Force | Out-Null
+    Get-ChildItem -LiteralPath $sourceHud -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetHud $_.Name) -Force
+    }
 }

@@ -1,23 +1,26 @@
-# SKYDROID custom APK source overlay
+# Skydroid custom APK source overlay
 
-This overlay contains the modified Smali source for the TESV LE 0.23.1-pre4 custom APK. The public source tree on `skydroid` is an older 0.21 base and does not include the custom launcher classes, so the overlay keeps APK changes reproducible against an Apktool decode of the current custom APK.
+This source overlay builds Skydroid 0.23.1-pre10 from the custom TESV LE APK. Apktool rebuilds the launcher and touch overlay while retaining the existing game libraries and assets.
 
-## Apply
+## Build inputs
 
-1. Decode the current TESV LE APK with Apktool.
-2. Run `apply-settings-overlay.ps1 -DecodedApkRoot <decoded-directory>`.
-3. The script sets version code `103`, version name `0.23.1-pre4`, app label `Skydroid`, and the Internet permission required by the release checker.
-4. Build, zipalign, and sign with the same TESV LE private key as previous releases.
+- Apktool 2.11.1 and Android build-tools (`zipalign`, `apksigner`)
+- The established TESV LE signing keystore
 
-The overlay replaces only custom launcher classes in `smali_classes2`; it does not include game files, native libraries, artwork, signing keys, or user data.
+No Skyrim game data, generated `gen/` sources, or NDK are needed for these Android overlay changes.
 
-## Implemented behavior
+## Touch HUD
 
-- Keeps the established Settings page and its five main tabs, with a centered content column and centered Return Home action inside a near full-screen panel.
-- Removes the duplicate Touch Controls and Performance buttons from System; these settings remain under Controls and Performance.
-- Retains the grayscale white/silver-gray theme and Skyrim background.
-- Changes the installed app label to `Skydroid`.
-- Checks GitHub's newest release tag in the background when the home screen opens. When it differs from the installed version, a notice appears above the engine/folder status card; tapping it opens the repository Releases page.
-- Preserves the SAF game-folder picker and the existing graphics, controls, performance, and driver settings.
+- Replaces text and font-dependent symbols with packaged silver/ivory fantasy artwork for the joystick, directional pad, and action buttons.
+- Uses an engraved runic joystick ring and beveled central thumb pad.
+- Resolves visuals by control ID, so saved layouts keep their button positions while receiving the new artwork.
+- Preserves the original `layout_v1` preference, touch hitboxes, game input mappings, multitouch, joystick behavior, visibility settings, FPS monitor, and quick-access actions.
+- Scales each artwork inside its existing control bounds for the device aspect ratio.
 
-The APK builds and verifies with the same signing certificate as pre3. The connected phone became unavailable during this build, so pre4 has not yet been installed on a device.
+## Launcher
+
+- Keeps the centered Settings panel, grayscale theme, folder status, and update notice.
+- Removes duplicate Touch Controls and Performance routes from System.
+- App label is Skydroid and package ID is `com.tj.skyrim.tesvle`.
+
+The APK is signed with the established TESV LE certificate and installs as an update without clearing app data.
