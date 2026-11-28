@@ -2948,8 +2948,12 @@
     invoke-static {v2}, Landroid/graphics/Color;->alpha(I)I
     move-result v2
     invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setAlpha(I)V
-    const v2, 0x3fa147ae    # 1.26f (3x icon scale)
+    const v2, 0x3f8ccccd    # 1.1x touch radius
     mul-float v2, v2, p5
+    iget v3, p0, Lcom/tj/skyrim/TouchOverlay;->dp:F
+    const/high16 v4, 0x40a00000    # 5.0f touch padding
+    mul-float/2addr v3, v4
+    add-float/2addr v2, v3
     iget-object v3, p0, Lcom/tj/skyrim/TouchOverlay;->rf:Landroid/graphics/RectF;
     sub-float v4, p3, v2
     sub-float v5, p4, v2
@@ -5091,6 +5095,13 @@
     move v0, v1
 
     :goto_0
+    if-nez p3, :cond_hit_aligned
+    iget v6, p0, Lcom/tj/skyrim/TouchOverlay;->dp:F
+    const/high16 v7, 0x40800000    # 4.0f alignment correction
+    mul-float/2addr v6, v7
+    add-float/2addr p1, v6
+    add-float/2addr p2, v6
+    :cond_hit_aligned
     const/4 v3, 0x0
 
     const v4, 0x7f7fffff    # Float.MAX_VALUE
@@ -7510,17 +7521,6 @@
 
     .line 1040
     :cond_7
-    iget-object v0, p0, Lcom/tj/skyrim/TouchOverlay;->rPtr:Lcom/tj/skyrim/TouchOverlay$Ptr;
-
-    if-eqz v0, :cond_8
-
-    iget-boolean v0, p0, Lcom/tj/skyrim/TouchOverlay;->editMode:Z
-
-    if-nez v0, :cond_8
-
-    invoke-direct {p0, p1}, Lcom/tj/skyrim/TouchOverlay;->drawMenuStick(Landroid/graphics/Canvas;)V
-
-    .line 1041
     :cond_8
     iget-boolean v0, p0, Lcom/tj/skyrim/TouchOverlay;->editMode:Z
 
